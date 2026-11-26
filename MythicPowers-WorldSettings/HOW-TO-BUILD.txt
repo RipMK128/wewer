@@ -1,0 +1,102 @@
+MythicPowers - how to build and update it on GitHub
+===================================================
+
+This folder has the newest MythicPowers code (version 1.9.0), including:
+- 1.9.0: one settings menu for everything. Admins get a "Server Settings" button in the /power menu.
+  It has every setting, a Worlds page (click a world to turn powers on/off), a Players page (give, reroll,
+  rigged reroll or remove a power, set kills, reset cooldowns, give Reverse Cards) and a Reload button.
+  Numbers have a number pad (shift+left click), and passive potion effects, unlock kills and announced
+  rarities are picked with clicks. Only names still need typing in chat. /power config and /power settings
+  open the same menus.
+- 1.8.2: StrikeDown has its own icon (a burning core in a void frame), menus and /power help show each power's
+  real unlock kills and cast slots, Lifesteal and the Blood/Phoenix/Arcane passives show your config's numbers,
+  vanished admins no longer show orbs or sparks, traps/totems stop hurting people once their caster logs out,
+  blocked hits no longer count toward the burst cap, and a new setting vfx.max-sparks-per-tick (500) keeps
+  huge ultimates like StrikeDown's finale from lagging players
+- 1.8.1 fixes: absorption hearts (golden apples) no longer make abilities hit harder or let players be one-shot,
+  Phoenix's Rebirth works when you have absorption hearts, a typo in config.yml no longer wipes the whole file
+  (the plugin warns in the console and leaves the file alone), /power reset waits until a spin is over,
+  and the mythicpowers.use permission now works (without it a player can't cast, roll, open the menu or use cards)
+- many new settings in /power config: every ability's on/off and effect, every power's passive
+  (on/off and its potion effects), how long and strong each effect is, more visual effect switches
+- no power gives Jump Boost anymore (Astral and Nebula now have no fall damage instead)
+- more visual effects for every power (stronger effects, rings on every hit, a crown of orbs on every cast)
+- abilities hit 1.5x harder (one hit can do up to 5 hearts, players above half health still can't be one-shot)
+- /power config explains every setting, including every power's and every ability's settings
+- StrikeDown's meteors now reach 100 blocks instead of 1000
+- every power in a rarity has its own ability types: 9 new types (boomerang, trap, wall, tether,
+  totem, leap, ray, decoy and Eclipse's new Black Sun ultimate) and 35 reworked abilities
+- the power-icon orbs circling every player again (6 by default, vfx.aura-orbs sets how many)
+- /power reroll set <player> <power>: a reroll where you choose what the wheel lands on
+- Voidborn ultimates on F F (ability 3 moved to Shift+F F F)
+- StrikeDown's own meteor intro on the spin wheel, and Speed II + Fire Resistance + Strength II
+- Eclipse and StrikeDown: two VOIDBORN powers next to Void, each with 5 abilities
+- StrikeDown's meteor ultimate, 6 round orbs around every player, much bigger Voidborn effects
+- /power settings: turns the plugin on or off per world (works with Multiverse-Core)
+- /power config: a menu to change every setting in game
+The code is inside MythicPowers-WorldSettings/MythicPowers/.
+
+To upload a new version:
+1. Open your repository on github.com > "Add file" > "Upload files".
+   The repository needs a build file once (see "Build file" at the end), otherwise nothing builds.
+2. Drag this whole "MythicPowers-WorldSettings" folder (from Downloads) into the page.
+   Files with the same name get replaced with the new versions.
+3. Click "Commit changes".
+4. Open the "Actions" tab. A new build starts by itself (1-2 minutes).
+5. Green check: click the run > "Artifacts" > "MythicPowers-jar" > unzip > put the .jar
+   (MythicPowers-1.9.0.jar) in your server's "plugins" folder (remove the old MythicPowers jar) and restart.
+   Red X: open the failed step and send the error to Claude.
+
+Tip: your server keeps its old config.yml and the list of disabled worlds is stored in it
+under "disabled-worlds". You don't need to edit it by hand: open /power and click the
+"Server Settings" button (admins only) for every setting, the worlds and the players.
+When 1.6.x starts the first time, only the settings of the 35 abilities that changed type are
+reset to their new defaults, and StrikeDown's meteor reach goes from 1000 to 100 (if you never
+changed it). 1.7.0 also raises the effect strength to 2.0 and the damage to 1.5x, again only if
+you never changed those. Everything else in config.yml stays as you had it.
+
+Build file (only needed once per repository)
+--------------------------------------------
+On github.com: "Add file" > "Create new file", name it  .github/workflows/main.yml
+paste everything between the two lines below, and click "Commit changes".
+It finds the plugin wherever it is in the repository, builds it, and puts the jar in "MythicPowers-jar".
+------------------------------------------------------------------------
+name: Build MythicPowers
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Install Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Build the plugin
+        run: |
+          found=0
+          while IFS= read -r pom; do
+            echo "Building $pom"
+            mvn -B package -f "$pom"
+            found=1
+          done < <(find . -name pom.xml -not -path "*/target/*")
+          if [ "$found" = 0 ]; then
+            echo "No plugin found: upload the MythicPowers-WorldSettings folder to this repository first."
+            exit 1
+          fi
+
+      - name: Upload the jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: MythicPowers-jar
+          path: '**/target/MythicPowers-*.jar'
+          if-no-files-found: error
+------------------------------------------------------------------------

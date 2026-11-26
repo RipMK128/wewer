@@ -1,0 +1,248 @@
+# ==========================================================
+#                      MythicPowers
+# ==========================================================
+# Change anything, then run /power reload (no restart needed).
+# At the bottom ("powers:") every single power has its own settings.
+# They are filled in automatically the first time the plugin starts.
+
+roll:
+  # Spin the power wheel (in front of the player) the first time they join.
+  # If they join in a world where powers are disabled, the spin waits until they enter an enabled world.
+  on-first-join: true
+  # Delay (ticks) after joining before the spin starts. 20 ticks = 1 second.
+  delay-ticks: 40
+  # Rarities that get announced to the whole server when rolled.
+  announce-rarities: [LEGENDARY, MYTHIC, VOIDBORN]
+  # Rolling StrikeDown plays its own intro: two meteors smash the wheel. false = the normal reveal.
+  strikedown-intro: true
+
+# The Reverse Card: a craftable item that rerolls your power when you right-click it.
+# Recipe: 8 netherite ingots around 1 nether star (the star the Wither drops).
+# It only works in worlds where powers are enabled. Admins can hand them out with /power givecard [player] [amount].
+reroll-card:
+  enabled: true
+  # false = only admins can give cards (no crafting recipe).
+  craftable: true
+  # The item the card is made from. Without a resource pack it looks like this item (with a red name + glint).
+  material: PAPER
+  # For a resource pack with a real red reverse-card texture: set this to the pack's custom model data number.
+  # 0 = off.
+  custom-model-data: 0
+
+# Chance weight of rolling EACH power of that rarity (higher = more common).
+# A single power can override this with powers.<name>.roll-weight
+rarity-weights:
+  COMMON: 40
+  RARE: 28
+  EPIC: 18
+  LEGENDARY: 9
+  MYTHIC: 4
+  # The VOIDBORN powers: Void, Eclipse and StrikeDown. Like every rarity, this weight is per power:
+  # 0.2 = each of the three is about 1 in 3,000 rolls (0.03%) - almost impossible, but possible.
+  VOIDBORN: 0.2
+
+# Abilities 2+ are locked until the player gets enough PLAYER kills.
+# These are the defaults. A power can have its own list: powers.<name>.unlock-kills
+unlock:
+  ability-2-kills: 5
+  ultimate-kills: 20
+  # Also count mob kills? (false = only killing players counts)
+  count-mob-kills: false
+  # Killing the SAME player again only counts once every X minutes (stops kill farming). 0 = off.
+  same-victim-cooldown-minutes: 5
+
+damage:
+  # Multiplies every ability's damage (each power also has its own damage-multiplier).
+  # 1.5 = abilities hit 50% harder than their base numbers (the default since 1.7.0).
+  multiplier: 1.5
+  # Extra multiplier only when the target is a player.
+  player-multiplier: 1.0
+  # How much of the armor / Protection reduction abilities ignore.
+  # 1.0 = abilities deal full damage even through Protection IV netherite.
+  # 0.0 = normal vanilla armor reduction (abilities do almost nothing to full prot).
+  armor-bypass: 1.0
+  affect-players: true
+  affect-mobs: true
+  # Don't hurt players in worlds where PvP is turned off.
+  respect-world-pvp: true
+  # Floating damage numbers above enemies you hit.
+  damage-numbers: true
+  # Custom death messages like "Steve was erased by Alex's Rift Lance".
+  death-messages: true
+
+  # Rarer powers hit harder. Every ability's damage is multiplied by its power's rarity.
+  rarity-multipliers:
+    COMMON: 0.9
+    RARE: 1.0
+    EPIC: 1.1
+    LEGENDARY: 1.2
+    MYTHIC: 1.35
+    VOIDBORN: 1.5
+
+  # Abilities hurt, but nobody gets instantly deleted: you always get a chance to run, heal or fight back.
+  # (HP: 2 = 1 heart)
+  protection:
+    enabled: true
+    # No single ability hit can do more than this (10 = 5 hearts).
+    max-per-hit: 10.0
+    # After taking burst-cap ability damage within burst-window-seconds,
+    # any more ability damage in that window is reduced by burst-reduction (0.7 = 70% less).
+    burst-cap: 18.0
+    burst-window-seconds: 4
+    burst-reduction: 0.7
+    # A player at or above this % health can't be killed by a single hit - they're left at leave-health.
+    no-one-shot: true
+    no-one-shot-above-percent: 50
+    leave-health: 2.0
+    # Dropping to this % health gives a warning, a heartbeat and a burst of speed to escape.
+    low-health-percent: 30
+    adrenaline: true
+    adrenaline-seconds: 3
+    adrenaline-cooldown-seconds: 20
+    # Also protect mobs (false = only players get the protection).
+    protect-mobs: false
+
+cooldowns:
+  # Multiplies every cooldown (0.5 = half cooldowns). Each power also has its own cooldown-multiplier.
+  multiplier: 1.0
+
+# Every power's ultimate at once (1.0 = normal, 2.0 = double). Each ultimate also has its own radius and range
+# under powers.<name>.abilities.<slot> (the last slot is the ultimate). For ultimates that happen around you,
+# range is how far away you can cast them on the spot you look at (0 = around you).
+ultimates:
+  # Makes every ultimate bigger or smaller at once (2.0 = double the radius).
+  radius-multiplier: 1.0
+  # Changes every ultimate's range at once. For StrikeDown this is how far its meteors reach.
+  range-multiplier: 1.0
+
+# Extra effects that abilities put on the enemies they hit.
+# Which effect each ability uses is set per ability: powers.<name>.abilities.<slot>.effect
+effects:
+  silence-seconds: 3
+  # Lifesteal heals you this % of the damage you deal.
+  lifesteal-percent: 40
+  # How long each effect lasts on whoever an ability hits (seconds), and how strong it is (1 = level I).
+  slow-seconds: 3
+  slow-level: 2
+  # Root: slowed so much they can barely move.
+  root-seconds: 2
+  blind-seconds: 2.5
+  darkness-seconds: 4
+  wither-seconds: 4
+  wither-level: 2
+  poison-seconds: 4
+  poison-level: 2
+  # How long enemies keep burning.
+  burn-seconds: 4
+  # Frostbite: frozen like in powder snow (they are also slowed).
+  freeze-seconds: 8
+  levitate-seconds: 1.25
+  levitate-level: 2
+  weakness-seconds: 4
+  weakness-level: 2
+  nausea-seconds: 6
+  # Revealed: enemies glow so everyone can see them through walls.
+  glow-seconds: 5
+  # How hard Knock-up launches enemies into the air.
+  knockup-strength: 0.85
+  # How hard Pull drags enemies toward you.
+  pull-strength: 0.9
+
+passives:
+  # Turn every passive off with false.
+  enabled: true
+  # Phoenix: seconds between rebirths.
+  rebirth-cooldown-seconds: 300
+  # Blood: hearts healed per kill.
+  heal-on-kill-hearts: 2
+  # Arcane: how much shorter every cooldown is (0.15 = 15%).
+  spellweaver-cooldown-reduction: 0.15
+
+controls:
+  # F = ability 1, Shift + F = ability 2, Shift + double-tap F = ultimate
+  # Voidborn powers (5 abilities): F, Shift+F, Shift+F F F, Shift+F F, and F F for the ultimate
+  swap-hands: true
+  # How fast double/triple taps must be, in ticks (6 = 0.3 seconds).
+  double-tap-ticks: 6
+
+hud:
+  # Show the cooldown bar above the hotbar by default (players can toggle with /power hud).
+  enabled-by-default: true
+  # compact = small bar:  [orb] F✔  ⇧F 4.2s  ⇧F² ⛓3/20
+  # full    = big bar with the power name and every ability name
+  style: compact
+
+vfx:
+  # custom  = every effect is custom light made by the plugin - no Minecraft particles or blocks at all.
+  # vanilla = rings, spirals and trails use coloured Minecraft dust instead (lighter for slow PCs).
+  style: custom
+  # Max custom light motes created per tick for the whole server (keeps huge fights smooth).
+  custom-particles-per-tick: 250
+  # Draw every Nth point of rings/spirals in custom mode (1 = most detail, 3 = lightest).
+  custom-particle-spacing: 2
+  # Max sparks of light made per tick for the whole server (the flying sparks in bursts, shockwaves and trails).
+  # The biggest ultimates (StrikeDown's finale) want thousands at once; extra ones are skipped so nobody lags.
+  # Lower it if big fights lag, raise it for even more effects. 0 = no limit.
+  max-sparks-per-tick: 500
+  # How much of every visual effect there is: 1.0 = normal, 2.0 = double (default).
+  # From 1.8 up every power also gets extra layers (twin beams, double implosions, a halo on every cast).
+  # Each power multiplies this by its own vfx-intensity (Void 3.0, Eclipse 3.0, StrikeDown 6.0).
+  # The total is capped at 10. Lower it if a big fight makes players lag.
+  intensity: 2.0
+  # Small orbiting motes of your power's colour around you.
+  ambient-particles: true
+  # Glowing orbs of your power (its custom icon) that circle you all the time.
+  aura-shards: true
+  # How many orbs circle each player (1-12).
+  aura-orbs: 6
+  # How big those orbs are (0.28 = normal).
+  aura-orb-size: 0.28
+  # How far from the player they fly, in blocks.
+  aura-orb-distance: 0.85
+  # Sparks of your power's colour drifting up around you.
+  ambient-sparks: true
+  # A ring of light bursting out of every hit and every explosion.
+  hit-rings: true
+  # A crown of round orbs and a pulse of light above you on every cast.
+  cast-crown: true
+  # Sigil under your feet + the ability name floating above you whenever you cast.
+  cast-effects: true
+  # Ultimates shoot a pillar of light into the sky and tell nearby players what you cast.
+  ultimate-announce: true
+  ultimate-announce-radius: 45
+  # "Soul shatter" effect where a player dies to a power user.
+  kill-effects: true
+  # Coloured glow outlines on the orbs.
+  glow-outlines: true
+
+# Worlds where powers are turned OFF. Easiest way to change this: /power settings (in game).
+# In these worlds nobody rolls, abilities and passives don't work, and the HUD, orbs and effects
+# don't show. Players keep their power and get it back as soon as they enter an enabled world.
+# Use the world's folder name - Multiverse-Core worlds work too (e.g. "lobby", "minigames_nether").
+disabled-worlds: []
+
+# Used by the plugin to upgrade older config files. Don't change it.
+config-version: 6
+
+# ----------------------------------------------------------------------------
+# powers: one section per power, filled in automatically. For each power:
+#   enabled: false            -> nobody can roll it anymore
+#   roll-weight: -1           -> -1 = use rarity-weights, or any number (higher = more common)
+#   damage-multiplier / cooldown-multiplier / vfx-intensity
+#   unlock-kills: [0, 5, 20]  -> kills needed for ability 1, 2, 3 (Voidborn powers have 5 numbers)
+#                                "default" = use the unlock: section above
+#   passive.enabled: false    -> this power has no passive at all
+#   passive.effects: [SPEED 2, STRENGTH 1] -> its permanent potion effects (2 = level II), [] = none
+#   abilities.<slot>.enabled: false -> nobody can use that ability
+#   abilities.<slot>.effect: BURN   -> what it does to whoever it hits: NONE, SLOW, ROOT, BLIND, DARKNESS,
+#        WITHER, POISON, BURN, FREEZE, LEVITATE, WEAKNESS, NAUSEA, KNOCKUP, PULL, LIFESTEAL, GLOW, SILENCE, RANDOM
+#   abilities: 1, 2, 3 (Voidborn: 1-5) -> name, damage (HP, 2 = 1 heart), cooldown (seconds),
+#                                     radius, range (blocks), duration (ticks, or a count for
+#                                     missiles / waves / lines / targets)
+#   Walls: radius = half the wall's width, range = how far in front of you it rises.
+#   Rays: radius = how wide the ray is. Totems: radius = how far they reach.
+#   Traps: duration = how long they wait. Decoys: duration = time until the double explodes,
+#          range = how far it walks (0 = it stays where you were).
+#   StrikeDown's ultimate (ability 5) uses range for its meteors: every enemy player within
+#   that many blocks (100 by default) gets meteors dropped on them.
+# ----------------------------------------------------------------------------
